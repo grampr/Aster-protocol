@@ -1514,6 +1514,150 @@ paths:
           $ref: '#/components/responses/RateLimited'
         default:
           $ref: '#/components/responses/Error'
+  /channels/{channel_id}/tasks:
+    parameters:
+      - $ref: '#/components/parameters/ChannelId'
+    get:
+      operationId: listChannelTasks
+      tags:
+        - Channels
+      summary: Text Channel内の予定タスクを取得する
+      description: 指定したText Channelを閲覧できるUserだけが取得できます。
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: チャンネル内の予定タスクです。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelTaskList'
+              example:
+                tasks: []
+                can_create: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        default:
+          $ref: '#/components/responses/Error'
+    post:
+      operationId: createChannelTask
+      tags:
+        - Channels
+      summary: Text Channel内に予定タスクを作成する
+      description: |
+        チャンネルを閲覧でき、SEND_MESSAGES権限を持つUserだけが作成できます。
+        開始日と終了日は両端を含み、終了日は開始日と同じかそれ以降です。
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateChannelTaskRequest'
+            example:
+              title: 招待フローの結合テスト
+              start_date: '2027-01-10'
+              end_date: '2027-01-11'
+              status: TODO
+      responses:
+        '201':
+          description: 作成した予定タスクです。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelTask'
+              example:
+                id: 01900000-0000-7000-8000-000000000001
+                channel_id: 01900000-0000-7000-8000-000000000002
+                created_by: 01900000-0000-7000-8000-000000000003
+                title: 招待フローの結合テスト
+                start_date: '2027-01-10'
+                end_date: '2027-01-11'
+                status: TODO
+                can_edit: true
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        default:
+          $ref: '#/components/responses/Error'
+  /channels/{channel_id}/tasks/{task_id}:
+    parameters:
+      - $ref: '#/components/parameters/ChannelId'
+      - $ref: '#/components/parameters/TaskId'
+    patch:
+      operationId: updateChannelTask
+      tags:
+        - Channels
+      summary: 予定タスクを更新する
+      description: |
+        チャンネルを閲覧でき、MANAGE_CHANNELS権限を持つUser、またはSEND_MESSAGES権限を持つ作成者が更新できます。
+        指定した項目だけを変更し、変更後の終了日は開始日と同じかそれ以降でなければなりません。
+        別チャンネルのタスクを指定した場合は、タスクが存在しない場合と同じ404を返します。
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateChannelTaskRequest'
+            example:
+              status: IN_PROGRESS
+      responses:
+        '200':
+          description: 更新した予定タスクです。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChannelTask'
+              example:
+                id: 01900000-0000-7000-8000-000000000001
+                channel_id: 01900000-0000-7000-8000-000000000002
+                created_by: 01900000-0000-7000-8000-000000000003
+                title: 招待フローの結合テスト
+                start_date: '2027-01-10'
+                end_date: '2027-01-11'
+                status: IN_PROGRESS
+                can_edit: true
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        default:
+          $ref: '#/components/responses/Error'
+    delete:
+      operationId: deleteChannelTask
+      tags:
+        - Channels
+      summary: 予定タスクを削除する
+      description: |
+        チャンネルを閲覧でき、MANAGE_CHANNELS権限を持つUser、またはSEND_MESSAGES権限を持つ作成者が削除できます。
+        別チャンネルのタスクを指定した場合は、タスクが存在しない場合と同じ404を返します。
+      security:
+        - BearerAuth: []
+      responses:
+        '204':
+          description: 予定タスクを削除しました。
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/ResourceNotFound'
+        default:
+          $ref: '#/components/responses/Error'
   /channels/{channel_id}/typing:
     parameters:
       - $ref: '#/components/parameters/ChannelId'
@@ -2199,6 +2343,13 @@ components:
       description: 対象RoleのUUIDです。
       schema:
         $ref: '#/components/schemas/UUID'
+    TaskId:
+      name: task_id
+      in: path
+      required: true
+      description: Channel Taskの識別子です。
+      schema:
+        $ref: '#/components/schemas/UUID'
     UserId:
       name: user_id
       in: path
@@ -2734,6 +2885,97 @@ components:
       properties:
         last_read_message_id:
           $ref: '#/components/schemas/UUID'
+    ChannelTask:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - channel_id
+        - created_by
+        - title
+        - start_date
+        - end_date
+        - status
+        - can_edit
+      properties:
+        id:
+          $ref: '#/components/schemas/UUID'
+        channel_id:
+          $ref: '#/components/schemas/UUID'
+        created_by:
+          $ref: '#/components/schemas/UUID'
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        start_date:
+          $ref: '#/components/schemas/TaskDate'
+        end_date:
+          $ref: '#/components/schemas/TaskDate'
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+        can_edit:
+          type: boolean
+          description: 認証済みUserが現在このタスクを更新・削除できるかを示します。
+    ChannelTaskList:
+      type: object
+      additionalProperties: false
+      required:
+        - tasks
+        - can_create
+      properties:
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChannelTask'
+        can_create:
+          type: boolean
+          description: 認証済みUserが現在このチャンネルへタスクを作成できるかを示します。
+    TaskDate:
+      type: string
+      format: date
+      description: 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+    TaskStatus:
+      type: string
+      description: 予定タスクの進捗状態です。
+      enum:
+        - TODO
+        - IN_PROGRESS
+        - DONE
+    CreateChannelTaskRequest:
+      type: object
+      additionalProperties: false
+      required:
+        - title
+        - start_date
+        - end_date
+        - status
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        start_date:
+          $ref: '#/components/schemas/TaskDate'
+        end_date:
+          $ref: '#/components/schemas/TaskDate'
+        status:
+          $ref: '#/components/schemas/TaskStatus'
+    UpdateChannelTaskRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        start_date:
+          $ref: '#/components/schemas/TaskDate'
+        end_date:
+          $ref: '#/components/schemas/TaskDate'
+        status:
+          $ref: '#/components/schemas/TaskStatus'
     VoiceSession:
       title: VoiceSession
       description: Voice Providerへ接続するための短命なSessionです。Credentialはログへ記録しません。

@@ -207,6 +207,27 @@ func (e SessionTokenResponseTokenType) Valid() bool {
 	}
 }
 
+// Defines values for TaskStatus.
+const (
+	DONE       TaskStatus = "DONE"
+	INPROGRESS TaskStatus = "IN_PROGRESS"
+	TODO       TaskStatus = "TODO"
+)
+
+// Valid indicates whether the value is a known member of the TaskStatus enum.
+func (e TaskStatus) Valid() bool {
+	switch e {
+	case DONE:
+		return true
+	case INPROGRESS:
+		return true
+	case TODO:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for UpdatePresenceRequestStatus.
 const (
 	UpdatePresenceRequestStatusDONOTDISTURB UpdatePresenceRequestStatus = "DO_NOT_DISTURB"
@@ -366,6 +387,44 @@ type ChannelList struct {
 	Page PageInfo `json:"page"`
 }
 
+// ChannelTask defines model for ChannelTask.
+type ChannelTask struct {
+	// CanEdit 認証済みUserが現在このタスクを更新・削除できるかを示します。
+	CanEdit bool `json:"can_edit"`
+
+	// ChannelId UUIDv7 を使用する Resource Identifier です。
+	//
+	// Examples: 0198b8f0-2d6e-7c45-9a3f-92e3f2f3c1a0
+	ChannelId UUID `json:"channel_id"`
+
+	// CreatedBy UUIDv7 を使用する Resource Identifier です。
+	//
+	// Examples: 0198b8f0-2d6e-7c45-9a3f-92e3f2f3c1a0
+	CreatedBy UUID `json:"created_by"`
+
+	// EndDate 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+	EndDate TaskDate `json:"end_date"`
+
+	// Id UUIDv7 を使用する Resource Identifier です。
+	//
+	// Examples: 0198b8f0-2d6e-7c45-9a3f-92e3f2f3c1a0
+	Id UUID `json:"id"`
+
+	// StartDate 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+	StartDate TaskDate `json:"start_date"`
+
+	// Status 予定タスクの進捗状態です。
+	Status TaskStatus `json:"status"`
+	Title  string     `json:"title"`
+}
+
+// ChannelTaskList defines model for ChannelTaskList.
+type ChannelTaskList struct {
+	// CanCreate 認証済みUserが現在このチャンネルへタスクを作成できるかを示します。
+	CanCreate bool          `json:"can_create"`
+	Tasks     []ChannelTask `json:"tasks"`
+}
+
 // ChannelType Channelで扱うCommunicationの種類です。
 //
 // Examples: TEXT
@@ -395,6 +454,19 @@ type CreateChannelRequest struct {
 
 // CreateChannelRequestType defines model for CreateChannelRequest.Type.
 type CreateChannelRequestType string
+
+// CreateChannelTaskRequest defines model for CreateChannelTaskRequest.
+type CreateChannelTaskRequest struct {
+	// EndDate 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+	EndDate TaskDate `json:"end_date"`
+
+	// StartDate 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+	StartDate TaskDate `json:"start_date"`
+
+	// Status 予定タスクの進捗状態です。
+	Status TaskStatus `json:"status"`
+	Title  string     `json:"title"`
+}
 
 // CreateDirectChannelRequest 指定したUserとのDirect Message Channelを作成または取得します。
 type CreateDirectChannelRequest struct {
@@ -1092,6 +1164,12 @@ type SessionTokenResponse struct {
 // SessionTokenResponseTokenType Authorization Header で使用する Token Type です。
 type SessionTokenResponseTokenType string
 
+// TaskDate 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+type TaskDate = openapi_types.Date
+
+// TaskStatus 予定タスクの進捗状態です。
+type TaskStatus string
+
 // Timestamp UTC の ISO 8601 Timestamp です。
 //
 // Examples: 2026-08-17T06:00:00Z
@@ -1114,6 +1192,19 @@ type UpdateChannelRequest struct {
 
 	// Topic nullを指定するとTopicを削除します。
 	Topic *string `json:"topic,omitempty"`
+}
+
+// UpdateChannelTaskRequest defines model for UpdateChannelTaskRequest.
+type UpdateChannelTaskRequest struct {
+	// EndDate 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+	EndDate *TaskDate `json:"end_date,omitempty"`
+
+	// StartDate 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。
+	StartDate *TaskDate `json:"start_date,omitempty"`
+
+	// Status 予定タスクの進捗状態です。
+	Status *TaskStatus `json:"status,omitempty"`
+	Title  *string     `json:"title,omitempty"`
 }
 
 // UpdateGuildMemberRequest Guild内のNicknameまたは割り当てるRoleを変更します。
@@ -1334,6 +1425,11 @@ type RoleId = UUID
 // SearchQuery defines model for SearchQuery.
 type SearchQuery = string
 
+// TaskId UUIDv7 を使用する Resource Identifier です。
+//
+// Examples: 0198b8f0-2d6e-7c45-9a3f-92e3f2f3c1a0
+type TaskId = UUID
+
 // UserId UUIDv7 を使用する Resource Identifier です。
 //
 // Examples: 0198b8f0-2d6e-7c45-9a3f-92e3f2f3c1a0
@@ -1503,6 +1599,12 @@ type UpdateChannelMessageJSONRequestBody = UpdateMessageRequest
 
 // UpdateChannelReadStateJSONRequestBody defines body for UpdateChannelReadState for application/json ContentType.
 type UpdateChannelReadStateJSONRequestBody = UpdateReadStateRequest
+
+// CreateChannelTaskJSONRequestBody defines body for CreateChannelTask for application/json ContentType.
+type CreateChannelTaskJSONRequestBody = CreateChannelTaskRequest
+
+// UpdateChannelTaskJSONRequestBody defines body for UpdateChannelTask for application/json ContentType.
+type UpdateChannelTaskJSONRequestBody = UpdateChannelTaskRequest
 
 // CreateChannelThreadJSONRequestBody defines body for CreateChannelThread for application/json ContentType.
 type CreateChannelThreadJSONRequestBody = CreateThreadRequest

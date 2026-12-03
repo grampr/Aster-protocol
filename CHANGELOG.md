@@ -8,6 +8,8 @@ Aster Protocol の利用者に影響する変更を記録します。
 
 ### Added
 
+- Text Channel内の共有予定タスク（ガント表示）の取得・作成・更新・削除のREST契約
+
 - Email Addressの所有確認（`POST /auth/email/verification`、`POST /auth/email/verify`）の契約
 - Password再設定（`POST /auth/password/reset-request`、`POST /auth/password/reset`）の契約
 - Google Identityをサインイン中のAccountへLinkする`POST /auth/google/link`と、Link用の`POST /auth/google/authorize`

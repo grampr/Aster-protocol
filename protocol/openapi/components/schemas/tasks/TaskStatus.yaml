@@ -1,0 +1,3 @@
+type: string
+description: 予定タスクの進捗状態です。
+enum: [TODO, IN_PROGRESS, DONE]

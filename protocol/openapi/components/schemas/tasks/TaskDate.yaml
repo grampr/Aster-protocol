@@ -1,0 +1,3 @@
+type: string
+format: date
+description: 時刻やタイムゾーンを含まないYYYY-MM-DDの暦日です。

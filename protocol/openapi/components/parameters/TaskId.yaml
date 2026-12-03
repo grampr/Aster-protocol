@@ -1,0 +1,6 @@
+name: task_id
+in: path
+required: true
+description: Channel Taskの識別子です。
+schema:
+  $ref: ../schemas/common/UUID.yaml
