@@ -136,6 +136,17 @@ Guild Owner、既定Role、Memberへ割り当てたRoleをServer側の一つのP
 Inviteは推測困難なCode、有効期限、利用回数上限を持ちます。
 同じUserがInviteを再利用した場合は既存Memberを返し、参加操作を冪等に扱います。
 
+## チャンネル内の共有予定タスク
+
+`GET /channels/{channel_id}/tasks` はText Channel内の共有タスクを `tasks` 配列で返します。
+`POST` で作成し、`PATCH /channels/{channel_id}/tasks/{task_id}` で変更、`DELETE` で削除します。
+開始日と終了日は時刻を持たない暦日（`YYYY-MM-DD`）で両端を含み、1日だけの予定では同じ日を使います。
+
+参照にはチャンネルの閲覧権限が必要です。作成には `SEND_MESSAGES`、更新・削除には
+`MANAGE_CHANNELS` または作成者自身の `SEND_MESSAGES` が必要です。
+一覧の `can_create` と各タスクの `can_edit` は認証済みUserに対する現在の権限を示します。
+Gateway Eventは追加しないため、Clientは必要に応じて一覧を再取得します。
+
 ## Cursor Pagination
 
 一覧 API は `cursor` と `limit` を共通 Query Parameter として使用します。

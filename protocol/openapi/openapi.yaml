@@ -103,6 +103,10 @@ paths:
     $ref: ./paths/channels/channel.yaml
   /channels/{channel_id}/messages:
     $ref: ./paths/channels/messages.yaml
+  /channels/{channel_id}/tasks:
+    $ref: ./paths/channels/tasks.yaml
+  /channels/{channel_id}/tasks/{task_id}:
+    $ref: ./paths/channels/task.yaml
   /channels/{channel_id}/typing:
     $ref: ./paths/channels/typing.yaml
   /channels/{channel_id}/threads:
@@ -166,6 +170,8 @@ components:
       $ref: ./components/parameters/MessageId.yaml
     RoleId:
       $ref: ./components/parameters/RoleId.yaml
+    TaskId:
+      $ref: ./components/parameters/TaskId.yaml
     UserId:
       $ref: ./components/parameters/UserId.yaml
     ReactionEmoji:
@@ -226,6 +232,18 @@ components:
       $ref: ./components/schemas/channels/ReadStateList.yaml
     UpdateReadStateRequest:
       $ref: ./components/schemas/channels/UpdateReadStateRequest.yaml
+    ChannelTask:
+      $ref: ./components/schemas/tasks/ChannelTask.yaml
+    ChannelTaskList:
+      $ref: ./components/schemas/tasks/ChannelTaskList.yaml
+    TaskDate:
+      $ref: ./components/schemas/tasks/TaskDate.yaml
+    TaskStatus:
+      $ref: ./components/schemas/tasks/TaskStatus.yaml
+    CreateChannelTaskRequest:
+      $ref: ./components/schemas/tasks/CreateChannelTaskRequest.yaml
+    UpdateChannelTaskRequest:
+      $ref: ./components/schemas/tasks/UpdateChannelTaskRequest.yaml
     VoiceSession:
       $ref: ./components/schemas/voice/VoiceSession.yaml
     VoiceState:

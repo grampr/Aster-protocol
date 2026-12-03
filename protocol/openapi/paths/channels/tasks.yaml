@@ -1,0 +1,73 @@
+parameters:
+  - $ref: ../../components/parameters/ChannelId.yaml
+
+get:
+  operationId: listChannelTasks
+  tags: [Channels]
+  summary: Text Channel内の予定タスクを取得する
+  description: 指定したText Channelを閲覧できるUserだけが取得できます。
+  security:
+    - BearerAuth: []
+  responses:
+    "200":
+      description: チャンネル内の予定タスクです。
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/tasks/ChannelTaskList.yaml
+          example:
+            tasks: []
+            can_create: true
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "404":
+      $ref: ../../components/responses/ResourceNotFound.yaml
+    default:
+      $ref: ../../components/responses/Error.yaml
+
+post:
+  operationId: createChannelTask
+  tags: [Channels]
+  summary: Text Channel内に予定タスクを作成する
+  description: |
+    チャンネルを閲覧でき、SEND_MESSAGES権限を持つUserだけが作成できます。
+    開始日と終了日は両端を含み、終了日は開始日と同じかそれ以降です。
+  security:
+    - BearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/tasks/CreateChannelTaskRequest.yaml
+        example:
+          title: 招待フローの結合テスト
+          start_date: "2027-01-10"
+          end_date: "2027-01-11"
+          status: TODO
+  responses:
+    "201":
+      description: 作成した予定タスクです。
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/tasks/ChannelTask.yaml
+          example:
+            id: 01900000-0000-7000-8000-000000000001
+            channel_id: 01900000-0000-7000-8000-000000000002
+            created_by: 01900000-0000-7000-8000-000000000003
+            title: 招待フローの結合テスト
+            start_date: "2027-01-10"
+            end_date: "2027-01-11"
+            status: TODO
+            can_edit: true
+    "400":
+      $ref: ../../components/responses/Error.yaml
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../../components/responses/ResourceNotFound.yaml
+    default:
+      $ref: ../../components/responses/Error.yaml

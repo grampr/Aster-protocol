@@ -1,0 +1,11 @@
+type: object
+additionalProperties: false
+required: [tasks, can_create]
+properties:
+  tasks:
+    type: array
+    items:
+      $ref: ./ChannelTask.yaml
+  can_create:
+    type: boolean
+    description: 認証済みUserが現在このチャンネルへタスクを作成できるかを示します。

@@ -1,0 +1,69 @@
+parameters:
+  - $ref: ../../components/parameters/ChannelId.yaml
+  - $ref: ../../components/parameters/TaskId.yaml
+
+patch:
+  operationId: updateChannelTask
+  tags: [Channels]
+  summary: 予定タスクを更新する
+  description: |
+    チャンネルを閲覧でき、MANAGE_CHANNELS権限を持つUser、またはSEND_MESSAGES権限を持つ作成者が更新できます。
+    指定した項目だけを変更し、変更後の終了日は開始日と同じかそれ以降でなければなりません。
+    別チャンネルのタスクを指定した場合は、タスクが存在しない場合と同じ404を返します。
+  security:
+    - BearerAuth: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../../components/schemas/tasks/UpdateChannelTaskRequest.yaml
+        example:
+          status: IN_PROGRESS
+  responses:
+    "200":
+      description: 更新した予定タスクです。
+      content:
+        application/json:
+          schema:
+            $ref: ../../components/schemas/tasks/ChannelTask.yaml
+          example:
+            id: 01900000-0000-7000-8000-000000000001
+            channel_id: 01900000-0000-7000-8000-000000000002
+            created_by: 01900000-0000-7000-8000-000000000003
+            title: 招待フローの結合テスト
+            start_date: "2027-01-10"
+            end_date: "2027-01-11"
+            status: IN_PROGRESS
+            can_edit: true
+    "400":
+      $ref: ../../components/responses/Error.yaml
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../../components/responses/ResourceNotFound.yaml
+    default:
+      $ref: ../../components/responses/Error.yaml
+
+delete:
+  operationId: deleteChannelTask
+  tags: [Channels]
+  summary: 予定タスクを削除する
+  description: |
+    チャンネルを閲覧でき、MANAGE_CHANNELS権限を持つUser、またはSEND_MESSAGES権限を持つ作成者が削除できます。
+    別チャンネルのタスクを指定した場合は、タスクが存在しない場合と同じ404を返します。
+  security:
+    - BearerAuth: []
+  responses:
+    "204":
+      description: 予定タスクを削除しました。
+    "401":
+      $ref: ../../components/responses/Unauthorized.yaml
+    "403":
+      $ref: ../../components/responses/Forbidden.yaml
+    "404":
+      $ref: ../../components/responses/ResourceNotFound.yaml
+    default:
+      $ref: ../../components/responses/Error.yaml
